@@ -3,10 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>സഹായം • Sahayam Crowdfunding</title>
+  <title>ദാറുൽ ഖുർആൻ പുറക്കാട് • Darul Quran Purakkad</title>
+  <meta property="og:title" content="ദാറുൽ ഖുർആൻ പുറക്കാട് • Darul Quran Purakkad" />
+  <meta property="og:description" content="കാരുണ്യ ഹസ്തങ്ങൾ ഒന്നിക്കുമ്പോൾ — സുതാര്യമായ സഹായ വേദി" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   
   <!-- Firebase Compat SDKs -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -28,19 +30,21 @@
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3">
     <div class="max-w-4xl mx-auto flex items-center justify-between">
       <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
-          സ
+        <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-lg shadow-sm shrink-0">
+          ദ
         </div>
         <div>
-          <h1 class="font-bold text-lg leading-tight text-slate-900">സഹായം <span class="text-emerald-600 font-semibold text-sm">• Sahayam</span></h1>
+          <h1 class="font-bold text-sm sm:text-lg leading-tight text-slate-900">
+            ദാറുൽ ഖുർആൻ പുറക്കാട് <span class="text-emerald-600 font-semibold text-xs sm:text-sm block sm:inline">• Darul Quran Purakkad</span>
+          </h1>
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
-        <button onclick="toggleLang()" id="langBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button onclick="toggleLang()" id="langBtn" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
           English
         </button>
-        <button onclick="openCreateModal()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white flex items-center gap-1 shadow-sm transition">
+        <button onclick="openCreateModal()" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white flex items-center gap-1 shadow-sm transition">
           <i data-lucide="plus" class="w-3.5 h-3.5"></i>
           <span data-i18n="startBtn">തുടങ്ങുക</span>
         </button>
@@ -76,6 +80,40 @@
     <div id="campaignsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
   </main>
 
+  <!-- Poster Preview & Share Modal -->
+  <div id="posterModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl overflow-hidden shadow-2xl flex flex-col max-h-[92vh]">
+      <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="font-bold text-sm text-slate-800 flex items-center gap-1.5">
+          <i data-lucide="image" class="w-4 h-4 text-emerald-600"></i>
+          <span data-i18n="sharePosterTitle">ഷെയർ പോസ്റ്റർ (Share Poster)</span>
+        </h3>
+        <button onclick="closeModal('posterModal')" class="p-1.5 rounded-full bg-slate-100 text-slate-600">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-4 overflow-y-auto bg-slate-100 flex justify-center">
+        <div id="posterLoader" class="py-12 text-center text-xs text-slate-500">
+          <div class="animate-spin w-6 h-6 border-2 border-emerald-600 border-t-transparent rounded-full mx-auto mb-2"></div>
+          പോസ്റ്റർ തയ്യാറാക്കുന്നു...
+        </div>
+        <img id="generatedPosterImg" src="" alt="Campaign Poster" class="hidden w-full rounded-xl shadow-md border border-slate-200" />
+      </div>
+
+      <div class="p-4 bg-white border-t border-slate-100 flex gap-2">
+        <button onclick="shareGeneratedPoster()" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 shadow-sm">
+          <i data-lucide="share-2" class="w-4 h-4"></i>
+          <span data-i18n="sendWhatsAppImg">വാട്സാപ്പിൽ അയക്കുക</span>
+        </button>
+        <a id="downloadPosterLink" download="darul-quran-purakkad-poster.png" class="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span data-i18n="saveImg">സേവ്</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
   <!-- Donate & Details Modal -->
   <div id="donateModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-2xl max-h-[92vh] overflow-y-auto shadow-2xl">
@@ -88,16 +126,19 @@
 
       <div class="p-5 space-y-5">
         <div>
-          <div class="flex items-center gap-1.5 mb-1">
+          <div class="flex items-center justify-between mb-1">
             <span class="text-xs font-semibold text-emerald-600 flex items-center gap-0.5">
               <i data-lucide="badge-check" class="w-3.5 h-3.5 fill-emerald-100"></i> Verified
             </span>
+            <button onclick="generatePoster(activeCampaignId)" class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg flex items-center gap-1">
+              <i data-lucide="image" class="w-3.5 h-3.5"></i> <span data-i18n="posterBtn">പോസ്റ്റർ</span>
+            </button>
           </div>
           <h2 id="modalTitle" class="text-lg font-bold text-slate-900 leading-snug"></h2>
           <p id="modalOrganizer" class="text-xs text-slate-500 mt-1"></p>
         </div>
 
-        <!-- 3-Part Financial Dashboard (ഇടത് - നടുവിൽ - വലത്) -->
+        <!-- 3-Part Financial Dashboard -->
         <div class="grid grid-cols-3 gap-2">
           <!-- Left: ഇനി ലഭിക്കാനുള്ളത് -->
           <div class="bg-amber-50 border border-amber-100 rounded-xl p-2.5 text-center shadow-sm">
@@ -106,7 +147,7 @@
             <span class="text-[9px] text-amber-500 block" data-i18n="balanceText">ബാക്കി തുക</span>
           </div>
 
-          <!-- Center: ഇതുവരെ ലഭിച്ചത് (Highlighted) -->
+          <!-- Center: ഇതുവരെ ലഭിച്ചത് -->
           <div class="bg-emerald-600 text-white rounded-xl p-2.5 text-center shadow-md scale-105 border-2 border-emerald-500">
             <span class="text-[10px] font-bold text-emerald-100 block mb-1" data-i18n="raisedAmount">ഇതുവരെ ലഭിച്ചത്</span>
             <span class="text-base font-extrabold block" id="dashRaised">₹0</span>
@@ -121,7 +162,7 @@
           </div>
         </div>
 
-        <!-- Progress Bar with Percentage -->
+        <!-- Progress Bar -->
         <div class="space-y-1">
           <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden relative">
             <div id="modalBar" class="h-full bg-emerald-600 rounded-full transition-all duration-500" style="width: 0%"></div>
@@ -201,16 +242,16 @@
       <form id="createForm" onsubmit="submitCampaign(event)" class="space-y-3 text-sm">
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="campTitle">തലക്കെട്ട് (Title) *</label>
-          <input type="text" id="cTitle" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200" placeholder="ഉദാ: അബ്ദുറഹ്മാന്റെ വൃക്ക മാറ്റിവെക്കൽ ചികിത്സ" />
+          <input type="text" id="cTitle" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200" placeholder="ഉദാ: ദാറുൽ ഖുർആൻ പുറക്കാട് നിർമ്മാണ ഫണ്ട്" />
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="category">വിഭാഗം *</label>
             <select id="cCategory" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white">
-              <option value="Medical">Medical (ചികിത്സ)</option>
               <option value="Education">Education (വിദ്യാഭ്യാസം)</option>
               <option value="Community">Community (സാമൂഹികം)</option>
+              <option value="Medical">Medical (ചികിത്സ)</option>
               <option value="Emergency">Emergency (അടിയന്തരം)</option>
             </select>
           </div>
@@ -223,7 +264,7 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">UPI ID *</label>
-            <input type="text" id="cUpi" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200" placeholder="name@okicici" />
+            <input type="text" id="cUpi" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200" placeholder="darulquran399@fbl" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="phone">ഫോൺ നമ്പർ *</label>
@@ -233,7 +274,7 @@
 
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="organizer">അപേക്ഷകൻ / കമ്മിറ്റി പേര് *</label>
-          <input type="text" id="cOrganizer" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200" />
+          <input type="text" id="cOrganizer" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200" value="ദാറുൽ ഖുർആൻ പുറക്കാട് കമ്മിറ്റി" />
         </div>
 
         <div>
@@ -241,18 +282,30 @@
           <textarea id="cStory" rows="3" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200"></textarea>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
+        <!-- Gallery Photo Upload + Document Link -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Photo URL (Optional)</label>
-            <input type="url" id="cImage" class="w-full px-3 py-2 rounded-xl border border-slate-200" placeholder="https://..." />
+            <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="uploadPhoto">ഫോട്ടോ തിരഞ്ഞെടുക്കുക (Gallery)</label>
+            <label class="flex items-center justify-center gap-2 w-full px-3 py-2.5 rounded-xl border-2 border-dashed border-emerald-200 bg-emerald-50/40 text-emerald-700 font-semibold text-xs cursor-pointer hover:bg-emerald-50 transition">
+              <i data-lucide="image-plus" class="w-4 h-4"></i>
+              <span id="photoLabelText" data-i18n="chooseFromGallery">ഗാലറിയിൽ നിന്ന് തിരഞ്ഞെടുക്കുക</span>
+              <input type="file" id="cPhotoFile" accept="image/*" onchange="handlePhotoSelect(event)" class="hidden" />
+            </label>
+            <div id="photoPreviewBox" class="hidden mt-2 relative">
+              <img id="photoPreviewImg" src="" class="w-full h-24 object-cover rounded-xl border border-slate-200" />
+              <button type="button" onclick="clearPhoto()" class="absolute top-1 right-1 bg-black/70 text-white rounded-full p-1">
+                <i data-lucide="x" class="w-3 h-3"></i>
+              </button>
+            </div>
           </div>
+
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Document Link (Optional)</label>
-            <input type="url" id="cDoc" class="w-full px-3 py-2 rounded-xl border border-slate-200" placeholder="Google Drive link" />
+            <input type="url" id="cDoc" class="w-full px-3 py-2.5 rounded-xl border border-slate-200" placeholder="Google Drive link" />
           </div>
         </div>
 
-        <button type="submit" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-sm">
+        <button type="submit" id="submitCampBtn" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-sm">
           <span data-i18n="submitReview">പരിശോധനയ്ക്കായി സമർപ്പിക്കുക</span>
         </button>
       </form>
@@ -264,7 +317,7 @@
     <div class="bg-white w-full max-w-2xl rounded-t-3xl sm:rounded-2xl max-h-[92vh] overflow-y-auto p-5 space-y-5">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <h3 class="font-bold text-base text-slate-900 flex items-center gap-2">
-          <i data-lucide="shield-check" class="w-5 h-5 text-emerald-600"></i> Admin Control Panel
+          <i data-lucide="shield-check" class="w-5 h-5 text-emerald-600"></i> ദാറുൽ ഖുർആൻ പുറക്കാട് • Admin Panel
         </h3>
         <button onclick="closeModal('adminModal')" class="p-1.5 rounded-full bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
@@ -316,10 +369,13 @@
 
     // State
     const ADMIN_PIN = "1234";
-    let currentLang = localStorage.getItem('sahayam_lang') || 'ml';
+    let currentLang = localStorage.getItem('dqp_lang') || 'ml';
     let selectedCategory = 'All';
     let allCampaigns = {};
     let activeCampaignId = null;
+    let compressedPhotoBase64 = "";
+    let currentPosterBlob = null;
+    let currentPosterCampId = null;
 
     const i18n = {
       ml: {
@@ -328,7 +384,11 @@
         noCampaigns: "നിലവിൽ കാമ്പെയ്‌നുകൾ ഒന്നുമില്ല",
         noCampaignsSub: "ആദ്യത്തെ സഹായ അഭ്യർത്ഥന തുടങ്ങുന്നതിനായി താഴെ ക്ലിക്ക് ചെയ്യുക.",
         donateNow: "സഹായിക്കുക",
-        share: "ഷെയർ",
+        share: "ലിങ്ക്",
+        posterBtn: "പോസ്റ്റർ",
+        sharePosterTitle: "ഷെയർ പോസ്റ്റർ (Share Poster)",
+        sendWhatsAppImg: "വാട്സാപ്പിൽ അയക്കുക",
+        saveImg: "സേവ്",
         verified: "പരിശോധിച്ചത്",
         viewDocs: "രേഖകൾ കാണുക",
         selectAmount: "തുക തിരഞ്ഞെടുക്കുക",
@@ -344,13 +404,15 @@
         phone: "ഫോൺ നമ്പർ *",
         organizer: "അപേക്ഷകൻ / കമ്മിറ്റി പേര് *",
         story: "വിശദവിവരങ്ങൾ (Story) *",
+        uploadPhoto: "ഫോട്ടോ (Optional)",
+        chooseFromGallery: "ഗാലറിയിൽ നിന്ന് തിരഞ്ഞെടുക്കുക",
         submitReview: "പരിശോധനയ്ക്കായി സമർപ്പിക്കുക",
         needAmount: "ഇനി ലഭിക്കാനുള്ളത്",
         balanceText: "ബാക്കി തുക",
         raisedAmount: "ഇതുവരെ ലഭിച്ചത്",
         targetAmount: "ആകെ ലക്ഷ്യം",
         totalNeeded: "ആവശ്യമായ തുക",
-        cats: { All: "എല്ലാം", Medical: "ചികിത്സ", Education: "വിദ്യാഭ്യാസം", Community: "സാമൂഹികം", Emergency: "അടിയന്തരം" }
+        cats: { All: "എല്ലാം", Education: "വിദ്യാഭ്യാസം", Community: "സാമൂഹികം", Medical: "ചികിത്സ", Emergency: "അടിയന്തരം" }
       },
       en: {
         startBtn: "Start",
@@ -358,7 +420,11 @@
         noCampaigns: "No active campaigns yet",
         noCampaignsSub: "Click below to submit the first fundraising campaign.",
         donateNow: "Donate Now",
-        share: "Share",
+        share: "Link",
+        posterBtn: "Poster",
+        sharePosterTitle: "Share Poster Image",
+        sendWhatsAppImg: "Share to WhatsApp",
+        saveImg: "Save",
         verified: "Verified",
         viewDocs: "View Documents",
         selectAmount: "Select Amount",
@@ -374,13 +440,15 @@
         phone: "Phone Number *",
         organizer: "Organizer / Beneficiary *",
         story: "Story & Details *",
+        uploadPhoto: "Photo (Optional)",
+        chooseFromGallery: "Choose from Gallery",
         submitReview: "Submit for Approval",
         needAmount: "Balance Needed",
         balanceText: "Remaining",
         raisedAmount: "Raised So Far",
         targetAmount: "Total Goal",
         totalNeeded: "Target Amount",
-        cats: { All: "All", Medical: "Medical", Education: "Education", Community: "Community", Emergency: "Emergency" }
+        cats: { All: "All", Education: "Education", Community: "Community", Medical: "Medical", Emergency: "Emergency" }
       }
     };
 
@@ -404,12 +472,53 @@
 
     function toggleLang() {
       currentLang = currentLang === 'ml' ? 'en' : 'ml';
-      localStorage.setItem('sahayam_lang', currentLang);
+      localStorage.setItem('dqp_lang', currentLang);
       applyTranslations();
     }
 
+    // Compress & Convert Gallery Image to Base64
+    function handlePhotoSelect(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const MAX_WIDTH = 700;
+          let width = img.width;
+          let height = img.height;
+
+          if (width > MAX_WIDTH) {
+            height *= MAX_WIDTH / width;
+            width = MAX_WIDTH;
+          }
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+
+          compressedPhotoBase64 = canvas.toDataURL('image/jpeg', 0.72);
+          document.getElementById('photoPreviewImg').src = compressedPhotoBase64;
+          document.getElementById('photoPreviewBox').classList.remove('hidden');
+          document.getElementById('photoLabelText').textContent = currentLang === 'ml' ? 'ഫോട്ടോ തിരഞ്ഞെടുത്തു ✓' : 'Photo Selected ✓';
+          lucide.createIcons();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearPhoto() {
+      compressedPhotoBase64 = "";
+      document.getElementById('cPhotoFile').value = "";
+      document.getElementById('photoPreviewBox').classList.add('hidden');
+      document.getElementById('photoLabelText').textContent = i18n[currentLang].chooseFromGallery;
+    }
+
     function renderCategories() {
-      const cats = ['All', 'Medical', 'Education', 'Community', 'Emergency'];
+      const cats = ['All', 'Education', 'Community', 'Medical', 'Emergency'];
       const bar = document.getElementById('categoryBar');
       bar.innerHTML = cats.map(c => `
         <button onclick="selectedCategory='${c}'; renderCategories(); renderCampaigns();"
@@ -488,19 +597,22 @@
               </div>
 
               <!-- Progress bar -->
-              <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden mb-3 relative">
+              <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden mb-2 relative">
                 <div class="h-full bg-emerald-600 rounded-full" style="width: ${pct}%"></div>
               </div>
               <div class="flex justify-between items-center text-[10px] text-slate-500 mb-3">
-                <span class="font-bold text-emerald-700">${pct}% പൂർത്തിയായി</span>
-                <span>${c.donorCount || 0} സഹായിച്ചു</span>
+                <span class="font-bold text-emerald-700">${pct}% ${currentLang === 'ml' ? 'പൂർത്തിയായി' : 'Completed'}</span>
+                <span>${c.donorCount || 0} ${currentLang === 'ml' ? 'സഹായിച്ചു' : 'Donors'}</span>
               </div>
 
-              <div class="flex gap-2">
+              <div class="flex gap-1.5">
                 <button onclick="openDonateModal('${id}')" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition shadow-xs">
                   ${dict.donateNow}
                 </button>
-                <button onclick="shareWhatsApp('${id}')" class="px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl flex items-center gap-1">
+                <button onclick="generatePoster('${id}')" class="px-3 py-2.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold rounded-xl flex items-center gap-1 border border-indigo-100">
+                  <i data-lucide="image" class="w-3.5 h-3.5"></i> ${dict.posterBtn}
+                </button>
+                <button onclick="shareWhatsApp('${id}')" class="px-3 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl flex items-center gap-1">
                   <i data-lucide="share-2" class="w-3.5 h-3.5"></i> ${dict.share}
                 </button>
               </div>
@@ -509,6 +621,279 @@
         `;
       }).join('');
       lucide.createIcons();
+    }
+
+    // Generate Shareable Poster Image on Canvas
+    function loadImageSafe(src) {
+      return new Promise(resolve => {
+        if (!src) return resolve(null);
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = src;
+      });
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function wrapText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
+      const words = text.split(' ');
+      let line = '';
+      let lineCount = 0;
+      for (let n = 0; n < words.length; n++) {
+        const testLine = line + words[n] + ' ';
+        const metrics = ctx.measureText(testLine);
+        if (metrics.width > maxWidth && n > 0) {
+          ctx.fillText(line.trim(), x, y);
+          line = words[n] + ' ';
+          y += lineHeight;
+          lineCount++;
+          if (lineCount >= maxLines - 1) break;
+        } else {
+          line = testLine;
+        }
+      }
+      ctx.fillText(line.trim(), x, y);
+      return y + lineHeight;
+    }
+
+    async function generatePoster(id) {
+      const c = allCampaigns[id];
+      if (!c) return;
+      currentPosterCampId = id;
+
+      document.getElementById('posterModal').classList.remove('hidden');
+      document.getElementById('posterLoader').classList.remove('hidden');
+      document.getElementById('generatedPosterImg').classList.add('hidden');
+      lucide.createIcons();
+
+      const raised = Number(c.raised || 0);
+      const goal = Number(c.goal || 1);
+      const remaining = Math.max(0, goal - raised);
+      const pct = Math.min(100, Math.round((raised / goal) * 100));
+
+      const upiUrl = `upi://pay?pa=${encodeURIComponent(c.upi)}&pn=${encodeURIComponent(c.title)}&cu=INR`;
+      const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(upiUrl)}`;
+
+      const [campImg, qrImg] = await Promise.all([
+        loadImageSafe(c.image),
+        loadImageSafe(qrSrc)
+      ]);
+
+      const canvas = document.createElement('canvas');
+      const W = 800;
+      const H = campImg ? 1120 : 880;
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      // Background
+      ctx.fillStyle = '#f1f5f9';
+      ctx.fillRect(0, 0, W, H);
+
+      // Main Card
+      ctx.fillStyle = '#ffffff';
+      roundRect(ctx, 28, 28, W - 56, H - 56, 32);
+      ctx.fill();
+
+      // Top Header Banner
+      ctx.fillStyle = '#059669';
+      roundRect(ctx, 28, 28, W - 56, 118, 32);
+      ctx.fill();
+      ctx.fillRect(28, 100, W - 56, 46);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.font = 'bold 28px "Noto Sans Malayalam", "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('ദാറുൽ ഖുർആൻ പുറക്കാട് • Darul Quran Purakkad', W / 2, 84);
+      ctx.font = '600 18px "Noto Sans Malayalam", sans-serif';
+      ctx.fillStyle = '#d1fae5';
+      ctx.fillText('✓ പരിശോധിച്ച സഹായ അഭ്യർത്ഥന (Verified Appeal)', W / 2, 124);
+
+      let curY = 178;
+
+      // Campaign Photo if available
+      if (campImg) {
+        ctx.save();
+        roundRect(ctx, 56, curY, W - 112, 260, 20);
+        ctx.clip();
+        const scale = Math.max((W - 112) / campImg.width, 260 / campImg.height);
+        const iw = campImg.width * scale;
+        const ih = campImg.height * scale;
+        ctx.drawImage(campImg, 56 + ((W - 112) - iw) / 2, curY + (260 - ih) / 2, iw, ih);
+        ctx.restore();
+        curY += 295;
+      }
+
+      // Title
+      ctx.fillStyle = '#0f172a';
+      ctx.textAlign = 'center';
+      ctx.font = 'bold 30px "Noto Sans Malayalam", sans-serif';
+      curY = wrapText(ctx, c.title, W / 2, curY + 10, W - 120, 42, 2);
+
+      ctx.fillStyle = '#64748b';
+      ctx.font = '600 18px "Noto Sans Malayalam", sans-serif';
+      ctx.fillText(`${c.organizer || ''} • ${c.phone || ''}`, W / 2, curY + 6);
+      curY += 42;
+
+      // 3-Box Financial Layout
+      const boxY = curY;
+      const boxH = 135;
+      const gap = 16;
+      const sideW = 215;
+      const midW = 235;
+      const startX = (W - (sideW * 2 + midW + gap * 2)) / 2;
+
+      // Left Box (Amber - Remaining)
+      ctx.fillStyle = '#fffbeb';
+      roundRect(ctx, startX, boxY + 8, sideW, boxH - 16, 18);
+      ctx.fill();
+      ctx.strokeStyle = '#fde68a';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = '#b45309';
+      ctx.font = 'bold 16px "Noto Sans Malayalam", sans-serif';
+      ctx.fillText('ഇനി ലഭിക്കാനുള്ളത്', startX + sideW / 2, boxY + 42);
+      ctx.fillStyle = '#d97706';
+      ctx.font = 'bold 28px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(`₹${remaining.toLocaleString('en-IN')}`, startX + sideW / 2, boxY + 82);
+      ctx.fillStyle = '#f59e0b';
+      ctx.font = '600 14px "Noto Sans Malayalam", sans-serif';
+      ctx.fillText('ബാക്കി തുക', startX + sideW / 2, boxY + 108);
+
+      // Center Box (Emerald - Raised)
+      const midX = startX + sideW + gap;
+      ctx.fillStyle = '#059669';
+      roundRect(ctx, midX, boxY, midW, boxH, 20);
+      ctx.fill();
+
+      ctx.fillStyle = '#d1fae5';
+      ctx.font = 'bold 17px "Noto Sans Malayalam", sans-serif';
+      ctx.fillText('ഇതുവരെ ലഭിച്ചത്', midX + midW / 2, boxY + 38);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 33px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(`₹${raised.toLocaleString('en-IN')}`, midX + midW / 2, boxY + 82);
+      ctx.fillStyle = '#ecfdf5';
+      ctx.font = '600 15px "Noto Sans Malayalam", sans-serif';
+      ctx.fillText(`${c.donorCount || 0} പേർ സഹായിച്ചു`, midX + midW / 2, boxY + 114);
+
+      // Right Box (Sky - Goal)
+      const rightX = midX + midW + gap;
+      ctx.fillStyle = '#f0f9ff';
+      roundRect(ctx, rightX, boxY + 8, sideW, boxH - 16, 18);
+      ctx.fill();
+      ctx.strokeStyle = '#bae6fd';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = '#0369a1';
+      ctx.font = 'bold 16px "Noto Sans Malayalam", sans-serif';
+      ctx.fillText('ആകെ ലക്ഷ്യം', rightX + sideW / 2, boxY + 42);
+      ctx.fillStyle = '#0284c7';
+      ctx.font = 'bold 28px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(`₹${goal.toLocaleString('en-IN')}`, rightX + sideW / 2, boxY + 82);
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = '600 14px "Noto Sans Malayalam", sans-serif';
+      ctx.fillText('ആവശ്യമായ തുക', rightX + sideW / 2, boxY + 108);
+
+      curY += boxH + 26;
+
+      // Progress Bar
+      const barW = W - 120;
+      ctx.fillStyle = '#e2e8f0';
+      roundRect(ctx, 60, curY, barW, 24, 12);
+      ctx.fill();
+
+      if (pct > 0) {
+        ctx.fillStyle = '#059669';
+        roundRect(ctx, 60, curY, Math.max(24, (barW * pct) / 100), 24, 12);
+        ctx.fill();
+      }
+      ctx.fillStyle = '#065f46';
+      ctx.font = 'bold 16px "Noto Sans Malayalam", sans-serif';
+      ctx.fillText(`${pct}% പൂർത്തിയായി`, W / 2, curY + 46);
+
+      curY += 72;
+
+      // Bottom UPI & QR Box
+      ctx.fillStyle = '#f8fafc';
+      roundRect(ctx, 56, curY, W - 112, 195, 22);
+      ctx.fill();
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 20px "Noto Sans Malayalam", sans-serif';
+      ctx.fillText('സഹായിക്കാൻ (GPay / PhonePe / UPI):', 84, curY + 44);
+
+      ctx.fillStyle = '#059669';
+      ctx.font = 'bold 26px "Plus Jakarta Sans", monospace';
+      ctx.fillText(c.upi, 84, curY + 86);
+
+      ctx.fillStyle = '#475569';
+      ctx.font = '600 16px "Noto Sans Malayalam", sans-serif';
+      ctx.fillText('QR കോഡ് സ്കാൻ ചെയ്ത് നേരിട്ട് അയക്കാം', 84, curY + 124);
+      ctx.fillStyle = '#64748b';
+      ctx.font = '500 14px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(window.location.href.replace(/^https?:\/\//, ''), 84, curY + 158);
+
+      if (qrImg) {
+        ctx.fillStyle = '#ffffff';
+        roundRect(ctx, W - 245, curY + 18, 160, 160, 14);
+        ctx.fill();
+        ctx.drawImage(qrImg, W - 237, curY + 26, 144, 144);
+      }
+
+      const dataUrl = canvas.toDataURL('image/png');
+      document.getElementById('generatedPosterImg').src = dataUrl;
+      document.getElementById('downloadPosterLink').href = dataUrl;
+      document.getElementById('posterLoader').classList.add('hidden');
+      document.getElementById('generatedPosterImg').classList.remove('hidden');
+
+      canvas.toBlob(blob => {
+        currentPosterBlob = blob;
+      }, 'image/png');
+    }
+
+    async function shareGeneratedPoster() {
+      const c = allCampaigns[currentPosterCampId];
+      if (!c) return;
+
+      const shareText = `*ദാറുൽ ഖുർആൻ പുറക്കാട് • Darul Quran Purakkad*\n*${c.title}*\nUPI ID: ${c.upi}\nലിങ്ക്: ${window.location.href}`;
+
+      if (currentPosterBlob && navigator.canShare) {
+        const file = new File([currentPosterBlob], 'darul-quran-purakkad.png', { type: 'image/png' });
+        if (navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({
+              files: [file],
+              title: c.title,
+              text: shareText
+            });
+            return;
+          } catch (err) {
+            if (err.name === 'AbortError') return;
+          }
+        }
+      }
+      document.getElementById('downloadPosterLink').click();
+      showToast(currentLang === 'ml' ? 'പോസ്റ്റർ ഡൗൺലോഡ് ചെയ്തു! ഗാലറിയിൽ നിന്ന് ഷെയർ ചെയ്യുക.' : 'Poster downloaded! Share from gallery.');
     }
 
     function openDonateModal(id) {
@@ -525,7 +910,6 @@
       document.getElementById('modalTitle').textContent = c.title;
       document.getElementById('modalOrganizer').textContent = `${c.organizer || ''} • ${c.phone || ''}`;
       
-      // Update 3-Box Dashboard
       document.getElementById('dashRemaining').textContent = `₹${remaining.toLocaleString('en-IN')}`;
       document.getElementById('dashRaised').textContent = `₹${raised.toLocaleString('en-IN')}`;
       document.getElementById('dashGoal').textContent = `₹${goal.toLocaleString('en-IN')}`;
@@ -635,7 +1019,8 @@
       const remaining = Math.max(0, goal - raised);
       const pct = Math.min(100, Math.round((raised / goal) * 100));
 
-      const text = `*${c.title}*\n\n` +
+      const text = `*ദാറുൽ ഖുർആൻ പുറക്കാട് • Darul Quran Purakkad*\n` +
+        `*${c.title}*\n\n` +
         `📊 *സഹായ പുരോഗതി:*\n` +
         `• ഇതുവരെ ലഭിച്ചത്: ₹${raised.toLocaleString('en-IN')}\n` +
         `• ഇനി ലഭിക്കാനുള്ളത്: ₹${remaining.toLocaleString('en-IN')}\n` +
@@ -647,11 +1032,16 @@
     }
 
     function openCreateModal() {
+      clearPhoto();
       document.getElementById('createModal').classList.remove('hidden');
+      lucide.createIcons();
     }
 
     function submitCampaign(e) {
       e.preventDefault();
+      const btn = document.getElementById('submitCampBtn');
+      btn.disabled = true;
+
       const newCamp = {
         title: document.getElementById('cTitle').value.trim(),
         category: document.getElementById('cCategory').value,
@@ -660,7 +1050,7 @@
         phone: document.getElementById('cPhone').value.trim(),
         organizer: document.getElementById('cOrganizer').value.trim(),
         story: document.getElementById('cStory').value.trim(),
-        image: document.getElementById('cImage').value.trim(),
+        image: compressedPhotoBase64 || "",
         docLink: document.getElementById('cDoc').value.trim(),
         raised: 0,
         donorCount: 0,
@@ -670,8 +1060,13 @@
 
       db.ref('campaigns').push(newCamp).then(() => {
         document.getElementById('createForm').reset();
+        clearPhoto();
+        btn.disabled = false;
         closeModal('createModal');
         showToast(currentLang === 'ml' ? 'സമർപ്പിച്ചു! അഡ്മിൻ പരിശോധിച്ച ശേഷം പ്രസിദ്ധീകരിക്കും.' : 'Submitted for admin approval!');
+      }).catch(() => {
+        btn.disabled = false;
+        showToast('Error submitting. Try again.');
       });
     }
 
@@ -705,7 +1100,7 @@
           </div>
           <div class="flex gap-1.5">
             <button onclick="approveCamp('${id}')" class="px-2.5 py-1.5 bg-emerald-600 text-white font-bold rounded-lg">Approve</button>
-            <button onclick="rejectCamp('${id}')" class="px-2.5 py-1.5 bg-rose-600 text-white font-bold rounded-lg">Reject</button>
+            <button onclick="rejectCamp('${id}', true)" class="px-2.5 py-1.5 bg-rose-600 text-white font-bold rounded-lg">Reject</button>
           </div>
         </div>
       `).join('') : '<p class="text-xs text-slate-400">No pending requests.</p>';
@@ -713,7 +1108,7 @@
       activeEl.innerHTML = approved.map(([id, c]) => `
         <div class="p-2.5 rounded-xl border border-slate-200 flex items-center justify-between text-xs">
           <span class="font-semibold truncate max-w-[65%]">${c.title} (₹${c.raised || 0})</span>
-          <button onclick="rejectCamp('${id}')" class="text-rose-600 font-bold hover:underline">Close</button>
+          <button onclick="rejectCamp('${id}', false)" class="text-rose-600 font-bold hover:underline">Close</button>
         </div>
       `).join('');
     }
@@ -722,8 +1117,17 @@
       db.ref(`campaigns/${id}/status`).set('approved').then(() => showToast('Approved!'));
     }
 
-    function rejectCamp(id) {
-      db.ref(`campaigns/${id}/status`).set('rejected').then(() => showToast('Removed'));
+    function rejectCamp(id, isPending = false) {
+      const title = allCampaigns[id]?.title || '';
+      const msg = isPending
+        ? `"${title}" നിരസിക്കണമെന്ന് (Reject) ഉറപ്പാണോ?`
+        : `"${title}" എന്ന കാമ്പെയ്‌ൻ ക്ലോസ് ചെയ്യണമെന്ന് ഉറപ്പാണോ? (Are you sure you want to close this campaign?)`;
+      
+      if (!confirm(msg)) return;
+
+      db.ref(`campaigns/${id}/status`).set('rejected').then(() => {
+        showToast(isPending ? 'Rejected' : 'Campaign Closed');
+      });
     }
 
     function addOfflineDonation() {
