@@ -196,18 +196,25 @@
             <input type="number" id="donateAmount" value="500" oninput="updateQR()" class="w-full pl-8 pr-4 py-2 rounded-xl border border-slate-200 bg-white font-bold text-slate-800 focus:outline-none focus:border-emerald-600" />
           </div>
 
-          <!-- Dynamic QR -->
+          <!-- Dynamic QR & Payment Buttons -->
           <div class="flex flex-col items-center bg-white p-3 rounded-xl border border-slate-100">
             <img id="upiQrImg" src="" alt="UPI QR" class="w-40 h-40 object-contain" />
-            <div class="mt-2.5 w-full flex gap-2">
-              <a id="upiDeepLink" href="#" class="flex-1 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl text-center flex items-center justify-center gap-1.5">
+            
+            <div class="mt-3 w-full grid grid-cols-2 gap-2">
+              <button type="button" onclick="openUpiApp()" class="py-2.5 px-3 bg-slate-900 hover:bg-slate-800 active:scale-95 text-white text-xs font-bold rounded-xl text-center flex items-center justify-center gap-1.5 transition cursor-pointer">
                 <i data-lucide="smartphone" class="w-4 h-4"></i>
                 <span data-i18n="payUpiApp">GPay / PhonePe</span>
-              </a>
-              <button type="button" onclick="copyUpiId()" class="px-3.5 py-2.5 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-xs font-bold rounded-xl flex items-center justify-center gap-1">
-                <i data-lucide="copy" class="w-3.5 h-3.5"></i> <span data-i18n="copyBtn">കോപ്പി</span>
+              </button>
+              <button type="button" onclick="copyUpiId()" class="py-2.5 px-3 bg-emerald-100 hover:bg-emerald-200 active:scale-95 text-emerald-800 text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                <span data-i18n="copyUpiBtn">UPI ID കോപ്പി</span>
               </button>
             </div>
+
+            <button type="button" onclick="downloadQrCode()" class="mt-2 w-full py-2 bg-slate-50 hover:bg-slate-100 text-slate-600 text-[11px] font-semibold rounded-lg border border-slate-200 flex items-center justify-center gap-1">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span data-i18n="downloadQr">QR കോഡ് സേവ് ചെയ്യുക (ഗാലറി വഴി സ്കാൻ ചെയ്യാൻ)</span>
+            </button>
           </div>
 
           <!-- Confirm Donation Form -->
@@ -355,7 +362,7 @@
   </div>
 
   <!-- Toast -->
-  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg"></div>
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg text-center max-w-[90%]"></div>
 
   <script>
     // Firebase Initialization
@@ -397,7 +404,8 @@
         viewDocs: "രേഖകൾ കാണുക",
         selectAmount: "തുക തിരഞ്ഞെടുക്കുക",
         payUpiApp: "GPay / PhonePe",
-        copyBtn: "കോപ്പി",
+        copyUpiBtn: "UPI ID കോപ്പി",
+        downloadQr: "QR കോഡ് സേവ് ചെയ്യുക (ഗാലറി വഴി സ്കാൻ ചെയ്യാൻ)",
         afterPayNote: "പണമടച്ച ശേഷം താഴെ രേഖപ്പെടുത്തുക:",
         anon: "അജ്ഞാതൻ",
         confirmDonation: "സംഭാവന രേഖപ്പെടുത്തുക",
@@ -433,7 +441,8 @@
         viewDocs: "View Documents",
         selectAmount: "Select Amount",
         payUpiApp: "GPay / PhonePe",
-        copyBtn: "Copy",
+        copyUpiBtn: "Copy UPI ID",
+        downloadQr: "Save QR Image (Scan via Gallery)",
         afterPayNote: "Record your contribution after payment:",
         anon: "Anonymous",
         confirmDonation: "Confirm Donation",
@@ -461,7 +470,7 @@
       const t = document.getElementById('toast');
       t.textContent = msg;
       t.classList.remove('hidden');
-      setTimeout(() => t.classList.add('hidden'), 3000);
+      setTimeout(() => t.classList.add('hidden'), 3500);
     }
 
     function applyTranslations() {
@@ -481,7 +490,6 @@
       applyTranslations();
     }
 
-    // Compress & Convert Gallery Image to Base64 without cropping
     function handlePhotoSelect(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -535,7 +543,6 @@
       `).join('');
     }
 
-    // Listen to Firebase Campaigns
     db.ref('campaigns').on('value', snap => {
       document.getElementById('loader').classList.add('hidden');
       allCampaigns = snap.val() || {};
@@ -625,7 +632,6 @@
       lucide.createIcons();
     }
 
-    // Generate Shareable Poster Image on Canvas (No photo cropping, No Verified text, No GitHub link)
     function loadImageSafe(src) {
       return new Promise(resolve => {
         if (!src) return resolve(null);
@@ -688,7 +694,6 @@
       const pct = Math.min(100, Math.round((raised / goal) * 100));
 
       const cleanUpi = String(c.upi || '').trim();
-      // Clean ASCII-only Payee Name for reliable GPay/PhonePe QR scanning
       const upiUrl = `upi://pay?pa=${encodeURIComponent(cleanUpi)}&pn=${encodeURIComponent('Darul Quran Purakkad')}&cu=INR`;
       const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(upiUrl)}`;
 
@@ -706,7 +711,6 @@
         const aspect = campImg.height / campImg.width;
         drawImgW = imgMaxW;
         drawImgH = Math.round(drawImgW * aspect);
-        // Cap excessively tall images cleanly while keeping full aspect ratio
         if (drawImgH > 520) {
           drawImgH = 520;
           drawImgW = Math.round(drawImgH / aspect);
@@ -719,16 +723,13 @@
       canvas.height = H;
       const ctx = canvas.getContext('2d');
 
-      // Background
       ctx.fillStyle = '#f1f5f9';
       ctx.fillRect(0, 0, W, H);
 
-      // Main Card
       ctx.fillStyle = '#ffffff';
       roundRect(ctx, 28, 28, W - 56, H - 56, 32);
       ctx.fill();
 
-      // Top Header Banner (No Verified text)
       ctx.fillStyle = '#059669';
       roundRect(ctx, 28, 28, W - 56, 94, 32);
       ctx.fill();
@@ -741,7 +742,6 @@
 
       let curY = 152;
 
-      // Campaign Photo — Full image, ZERO cropping
       if (campImg) {
         const imgX = (W - drawImgW) / 2;
         ctx.save();
@@ -752,7 +752,6 @@
         curY += drawImgH + 36;
       }
 
-      // Title
       ctx.fillStyle = '#0f172a';
       ctx.textAlign = 'center';
       ctx.font = 'bold 30px "Noto Sans Malayalam", sans-serif';
@@ -763,7 +762,6 @@
       ctx.fillText(`${c.organizer || ''} • ${c.phone || ''}`, W / 2, curY + 6);
       curY += 42;
 
-      // 3-Box Financial Layout
       const boxY = curY;
       const boxH = 135;
       const gap = 16;
@@ -771,7 +769,6 @@
       const midW = 235;
       const startX = (W - (sideW * 2 + midW + gap * 2)) / 2;
 
-      // Left Box (Amber - Remaining)
       ctx.fillStyle = '#fffbeb';
       roundRect(ctx, startX, boxY + 8, sideW, boxH - 16, 18);
       ctx.fill();
@@ -789,7 +786,6 @@
       ctx.font = '600 14px "Noto Sans Malayalam", sans-serif';
       ctx.fillText('ബാക്കി തുക', startX + sideW / 2, boxY + 108);
 
-      // Center Box (Emerald - Raised)
       const midX = startX + sideW + gap;
       ctx.fillStyle = '#059669';
       roundRect(ctx, midX, boxY, midW, boxH, 20);
@@ -805,7 +801,6 @@
       ctx.font = '600 15px "Noto Sans Malayalam", sans-serif';
       ctx.fillText(`${c.donorCount || 0} പേർ സഹായിച്ചു`, midX + midW / 2, boxY + 114);
 
-      // Right Box (Sky - Goal)
       const rightX = midX + midW + gap;
       ctx.fillStyle = '#f0f9ff';
       roundRect(ctx, rightX, boxY + 8, sideW, boxH - 16, 18);
@@ -826,7 +821,6 @@
 
       curY += boxH + 26;
 
-      // Progress Bar
       const barW = W - 120;
       ctx.fillStyle = '#e2e8f0';
       roundRect(ctx, 60, curY, barW, 24, 12);
@@ -843,7 +837,6 @@
 
       curY += 72;
 
-      // Bottom UPI & QR Box (No GitHub link)
       ctx.fillStyle = '#f8fafc';
       roundRect(ctx, 56, curY, W - 112, 180, 22);
       ctx.fill();
@@ -945,6 +938,49 @@
       lucide.createIcons();
     }
 
+    function openUpiApp() {
+      const c = allCampaigns[activeCampaignId];
+      if (!c) return;
+      const cleanUpi = String(c.upi || '').trim();
+      const upiParams = `pa=${encodeURIComponent(cleanUpi)}&pn=${encodeURIComponent('Darul Quran Purakkad')}&cu=INR`;
+      const isAndroid = /Android/i.test(navigator.userAgent);
+
+      // Copy UPI ID as backup in case in-app browser blocks deep links
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(cleanUpi).catch(() => {});
+      }
+
+      if (isAndroid) {
+        // Android Intent URI works across Chrome and most in-app WebViews
+        window.location.href = `intent://pay?${upiParams}#Intent;scheme=upi;end`;
+      } else {
+        window.location.href = `upi://pay?${upiParams}`;
+      }
+
+      setTimeout(() => {
+        showToast(currentLang === 'ml'
+          ? `ആപ്പ് തുറന്നില്ലെങ്കിൽ മുകളിലെ '⋮' അമർത്തി Open in Chrome നൽകുക, അല്ലെങ്കിൽ UPI ID (${cleanUpi}) പേസ്റ്റ് ചെയ്യുക.`
+          : `If app didn't open, tap '⋮' > Open in Chrome, or paste UPI ID: ${cleanUpi}`);
+      }, 1500);
+    }
+
+    function downloadQrCode() {
+      const img = document.getElementById('upiQrImg');
+      if (!img || !img.src) return;
+      fetch(img.src)
+        .then(r => r.blob())
+        .then(blob => {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'darul-quran-upi-qr.png';
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast(currentLang === 'ml' ? 'QR കോഡ് ഡൗൺലോഡ് ചെയ്തു!' : 'QR Code saved!');
+        })
+        .catch(() => window.open(img.src, '_blank'));
+    }
+
     function copyUpiId() {
       const c = allCampaigns[activeCampaignId];
       if (!c) return;
@@ -971,11 +1007,7 @@
       const c = allCampaigns[activeCampaignId];
       if (!c) return;
       const cleanUpi = String(c.upi || '').trim();
-      const amt = Number(document.getElementById('donateAmount').value || 0);
-      // ASCII-only Payee Name prevents GPay/PhonePe rejection error
-      const amtParam = amt > 0 ? `&am=${amt.toFixed(2)}` : '';
-      const upiUrl = `upi://pay?pa=${encodeURIComponent(cleanUpi)}&pn=${encodeURIComponent('Darul Quran Purakkad')}${amtParam}&cu=INR`;
-      document.getElementById('upiDeepLink').href = upiUrl;
+      const upiUrl = `upi://pay?pa=${encodeURIComponent(cleanUpi)}&pn=${encodeURIComponent('Darul Quran Purakkad')}&cu=INR`;
       document.getElementById('upiQrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiUrl)}`;
     }
 
@@ -1094,7 +1126,6 @@
       });
     }
 
-    // Admin Controls
     function openAdminAuth() {
       const pin = prompt("Enter Admin PIN:");
       if (pin === ADMIN_PIN) {
