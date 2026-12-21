@@ -196,15 +196,15 @@
             <input type="number" id="donateAmount" value="500" oninput="updateQR()" class="w-full pl-8 pr-4 py-2 rounded-xl border border-slate-200 bg-white font-bold text-slate-800 focus:outline-none focus:border-emerald-600" />
           </div>
 
-          <!-- Dynamic QR & Payment Buttons -->
+          <!-- Dynamic QR & Direct Anchor Payment Buttons -->
           <div class="flex flex-col items-center bg-white p-3 rounded-xl border border-slate-100">
             <img id="upiQrImg" src="" alt="UPI QR" class="w-40 h-40 object-contain" />
             
             <div class="mt-3 w-full grid grid-cols-2 gap-2">
-              <button type="button" onclick="openUpiApp()" class="py-2.5 px-3 bg-slate-900 hover:bg-slate-800 active:scale-95 text-white text-xs font-bold rounded-xl text-center flex items-center justify-center gap-1.5 transition cursor-pointer">
+              <a id="gpayDirectLink" href="upi://pay?pa=darulquran399@fbl&pn=Darul%20Quran%20Purakkad&cu=INR" class="py-2.5 px-3 bg-slate-900 hover:bg-slate-800 active:scale-95 text-white text-xs font-bold rounded-xl text-center flex items-center justify-center gap-1.5 transition">
                 <i data-lucide="smartphone" class="w-4 h-4"></i>
                 <span data-i18n="payUpiApp">GPay / PhonePe</span>
-              </button>
+              </a>
               <button type="button" onclick="copyUpiId()" class="py-2.5 px-3 bg-emerald-100 hover:bg-emerald-200 active:scale-95 text-emerald-800 text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer">
                 <i data-lucide="copy" class="w-3.5 h-3.5"></i>
                 <span data-i18n="copyUpiBtn">UPI ID കോപ്പി</span>
@@ -938,32 +938,6 @@
       lucide.createIcons();
     }
 
-    function openUpiApp() {
-      const c = allCampaigns[activeCampaignId];
-      if (!c) return;
-      const cleanUpi = String(c.upi || '').trim();
-      const upiParams = `pa=${encodeURIComponent(cleanUpi)}&pn=${encodeURIComponent('Darul Quran Purakkad')}&cu=INR`;
-      const isAndroid = /Android/i.test(navigator.userAgent);
-
-      // Copy UPI ID as backup in case in-app browser blocks deep links
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(cleanUpi).catch(() => {});
-      }
-
-      if (isAndroid) {
-        // Android Intent URI works across Chrome and most in-app WebViews
-        window.location.href = `intent://pay?${upiParams}#Intent;scheme=upi;end`;
-      } else {
-        window.location.href = `upi://pay?${upiParams}`;
-      }
-
-      setTimeout(() => {
-        showToast(currentLang === 'ml'
-          ? `ആപ്പ് തുറന്നില്ലെങ്കിൽ മുകളിലെ '⋮' അമർത്തി Open in Chrome നൽകുക, അല്ലെങ്കിൽ UPI ID (${cleanUpi}) പേസ്റ്റ് ചെയ്യുക.`
-          : `If app didn't open, tap '⋮' > Open in Chrome, or paste UPI ID: ${cleanUpi}`);
-      }, 1500);
-    }
-
     function downloadQrCode() {
       const img = document.getElementById('upiQrImg');
       if (!img || !img.src) return;
@@ -1009,6 +983,11 @@
       const cleanUpi = String(c.upi || '').trim();
       const upiUrl = `upi://pay?pa=${encodeURIComponent(cleanUpi)}&pn=${encodeURIComponent('Darul Quran Purakkad')}&cu=INR`;
       document.getElementById('upiQrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiUrl)}`;
+      
+      const directBtn = document.getElementById('gpayDirectLink');
+      if (directBtn) {
+        directBtn.href = upiUrl;
+      }
     }
 
     function toggleAnon() {
