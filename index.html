@@ -114,135 +114,6 @@
     </div>
   </div>
 
-  <!-- Donate & Details Modal -->
-  <div id="donateModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-2xl max-h-[92vh] overflow-y-auto shadow-2xl">
-      <div class="sticky top-0 bg-white px-5 py-3.5 border-b border-slate-100 flex items-center justify-between z-10">
-        <span id="modalCategory" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700"></span>
-        <button onclick="closeModal('donateModal')" class="p-1.5 rounded-full bg-slate-100 text-slate-600">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-
-      <div class="p-5 space-y-5">
-        <div>
-          <div class="flex items-center justify-end mb-1">
-            <button onclick="generatePoster(activeCampaignId)" class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg flex items-center gap-1">
-              <i data-lucide="image" class="w-3.5 h-3.5"></i> <span data-i18n="posterBtn">പോസ്റ്റർ</span>
-            </button>
-          </div>
-          <h2 id="modalTitle" class="text-lg font-bold text-slate-900 leading-snug"></h2>
-          <p id="modalOrganizer" class="text-xs text-slate-500 mt-1"></p>
-        </div>
-
-        <!-- 3-Part Financial Dashboard -->
-        <div class="grid grid-cols-3 gap-2">
-          <!-- Left: ഇനി ലഭിക്കാനുള്ളത് -->
-          <div class="bg-amber-50 border border-amber-100 rounded-xl p-2.5 text-center shadow-sm">
-            <span class="text-[10px] font-bold text-amber-700 block mb-1" data-i18n="needAmount">ഇനി ലഭിക്കാനുള്ളത്</span>
-            <span class="text-base font-extrabold text-amber-600 block" id="dashRemaining">₹0</span>
-            <span class="text-[9px] text-amber-500 block" data-i18n="balanceText">ബാക്കി തുക</span>
-          </div>
-
-          <!-- Center: ഇതുവരെ ലഭിച്ചത് -->
-          <div class="bg-emerald-600 text-white rounded-xl p-2.5 text-center shadow-md scale-105 border-2 border-emerald-500">
-            <span class="text-[10px] font-bold text-emerald-100 block mb-1" data-i18n="raisedAmount">ഇതുവരെ ലഭിച്ചത്</span>
-            <span class="text-base font-extrabold block" id="dashRaised">₹0</span>
-            <span class="text-[9px] text-emerald-100 block truncate" id="dashDonors">0 സഹായിച്ചു</span>
-          </div>
-
-          <!-- Right: ആകെ ലക്ഷ്യം -->
-          <div class="bg-sky-50 border border-sky-100 rounded-xl p-2.5 text-center shadow-sm">
-            <span class="text-[10px] font-bold text-sky-800 block mb-1" data-i18n="targetAmount">ആകെ ലക്ഷ്യം</span>
-            <span class="text-base font-extrabold text-sky-700 block" id="dashGoal">₹0</span>
-            <span class="text-[9px] text-sky-500 block" data-i18n="totalNeeded">ആവശ്യമായ തുക</span>
-          </div>
-        </div>
-
-        <!-- Progress Bar -->
-        <div class="space-y-1">
-          <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden relative">
-            <div id="modalBar" class="h-full bg-emerald-600 rounded-full transition-all duration-500" style="width: 0%"></div>
-          </div>
-          <div class="flex justify-between items-center text-xs">
-            <span class="font-bold text-emerald-700" id="dashPct">0% പൂർത്തിയായി</span>
-            <a id="modalDocLink" href="#" target="_blank" class="hidden text-emerald-700 font-semibold underline flex items-center gap-1">
-              <i data-lucide="file-text" class="w-3 h-3"></i> <span data-i18n="viewDocs">രേഖകൾ കാണുക</span>
-            </a>
-          </div>
-        </div>
-
-        <p id="modalStory" class="text-sm text-slate-600 leading-relaxed whitespace-pre-line"></p>
-
-        <!-- UPI Payment Box -->
-        <div class="border-2 border-emerald-100 bg-emerald-50/40 rounded-2xl p-4 space-y-4">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold uppercase tracking-wider text-emerald-800" data-i18n="selectAmount">തുക തിരഞ്ഞെടുക്കുക</span>
-            <button type="button" onclick="copyUpiId()" class="text-xs font-mono font-bold text-emerald-700 bg-white px-2.5 py-1 rounded-lg border border-emerald-200 flex items-center gap-1 hover:bg-emerald-50">
-              <span id="modalUpiText"></span>
-              <i data-lucide="copy" class="w-3 h-3"></i>
-            </button>
-          </div>
-
-          <div class="grid grid-cols-4 gap-2">
-            <button type="button" onclick="setAmount(100)" class="amt-btn py-2 rounded-xl text-sm font-bold bg-white border border-slate-200 hover:border-emerald-600">₹100</button>
-            <button type="button" onclick="setAmount(500)" class="amt-btn py-2 rounded-xl text-sm font-bold bg-emerald-600 text-white border border-emerald-600">₹500</button>
-            <button type="button" onclick="setAmount(1000)" class="amt-btn py-2 rounded-xl text-sm font-bold bg-white border border-slate-200 hover:border-emerald-600">₹1,000</button>
-            <button type="button" onclick="setAmount(5000)" class="amt-btn py-2 rounded-xl text-sm font-bold bg-white border border-slate-200 hover:border-emerald-600">₹5,000</button>
-          </div>
-
-          <div class="relative">
-            <span class="absolute left-3.5 top-2.5 text-slate-400 font-bold">₹</span>
-            <input type="number" id="donateAmount" value="500" oninput="updateQR()" class="w-full pl-8 pr-4 py-2 rounded-xl border border-slate-200 bg-white font-bold text-slate-800 focus:outline-none focus:border-emerald-600" />
-          </div>
-
-          <!-- Dynamic QR & Direct Anchor Payment Buttons -->
-          <div class="flex flex-col items-center bg-white p-3 rounded-xl border border-slate-100">
-            <img id="upiQrImg" src="" alt="UPI QR" class="w-40 h-40 object-contain" />
-            
-            <div class="mt-3 w-full grid grid-cols-2 gap-2">
-              <a id="gpayDirectLink" href="upi://pay?pa=darulquran399@fbl&pn=Darul%20Quran%20Purakkad&cu=INR" class="py-2.5 px-3 bg-slate-900 hover:bg-slate-800 active:scale-95 text-white text-xs font-bold rounded-xl text-center flex items-center justify-center gap-1.5 transition">
-                <i data-lucide="smartphone" class="w-4 h-4"></i>
-                <span data-i18n="payUpiApp">GPay / PhonePe</span>
-              </a>
-              <button type="button" onclick="copyUpiId()" class="py-2.5 px-3 bg-emerald-100 hover:bg-emerald-200 active:scale-95 text-emerald-800 text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer">
-                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                <span data-i18n="copyUpiBtn">UPI ID കോപ്പി</span>
-              </button>
-            </div>
-
-            <button type="button" onclick="downloadQrCode()" class="mt-2 w-full py-2 bg-slate-50 hover:bg-slate-100 text-slate-600 text-[11px] font-semibold rounded-lg border border-slate-200 flex items-center justify-center gap-1">
-              <i data-lucide="download" class="w-3.5 h-3.5"></i>
-              <span data-i18n="downloadQr">QR കോഡ് സേവ് ചെയ്യുക (ഗാലറി വഴി സ്കാൻ ചെയ്യാൻ)</span>
-            </button>
-          </div>
-
-          <!-- Confirm Donation Form -->
-          <div class="pt-2 border-t border-emerald-100 space-y-2.5">
-            <p class="text-xs font-semibold text-slate-700" data-i18n="afterPayNote">പണമടച്ച ശേഷം താഴെ രേഖപ്പെടുത്തുക:</p>
-            <div class="flex gap-2">
-              <input type="text" id="donorName" placeholder="നിങ്ങളുടെ പേര് / Your Name" class="flex-1 px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white" />
-              <label class="flex items-center gap-1.5 text-xs text-slate-600 bg-white px-2.5 rounded-xl border border-slate-200 cursor-pointer">
-                <input type="checkbox" id="anonCheck" onchange="toggleAnon()" class="accent-emerald-600" />
-                <span data-i18n="anon">അജ്ഞാതൻ</span>
-              </label>
-            </div>
-            <input type="text" id="utrInput" placeholder="UPI Ref / Transaction ID (Optional)" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white" />
-            <button onclick="submitDonation()" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl shadow-sm transition">
-              ✓ <span data-i18n="confirmDonation">സംഭാവന രേഖപ്പെടുത്തുക</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Donor Wall -->
-        <div>
-          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5" data-i18n="recentDonors">സഹായിച്ചവർ (Donor Wall)</h4>
-          <div id="donorWallList" class="space-y-2 max-h-44 overflow-y-auto"></div>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <!-- Create Campaign Modal -->
   <div id="createModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-2xl max-h-[92vh] overflow-y-auto p-5 space-y-4">
@@ -384,7 +255,6 @@
     let currentLang = localStorage.getItem('dqp_lang') || 'ml';
     let selectedCategory = 'All';
     let allCampaigns = {};
-    let activeCampaignId = null;
     let compressedPhotoBase64 = "";
     let currentPosterBlob = null;
     let currentPosterCampId = null;
@@ -395,21 +265,11 @@
         loading: "വിവരങ്ങൾ ശേഖരിക്കുന്നു...",
         noCampaigns: "നിലവിൽ കാമ്പെയ്‌നുകൾ ഒന്നുമില്ല",
         noCampaignsSub: "ആദ്യത്തെ സഹായ അഭ്യർത്ഥന തുടങ്ങുന്നതിനായി താഴെ ക്ലിക്ക് ചെയ്യുക.",
-        donateNow: "സഹായിക്കുക",
         share: "ലിങ്ക്",
         posterBtn: "പോസ്റ്റർ",
         sharePosterTitle: "ഷെയർ പോസ്റ്റർ (Share Poster)",
         sendWhatsAppImg: "വാട്സാപ്പിൽ അയക്കുക",
         saveImg: "സേവ്",
-        viewDocs: "രേഖകൾ കാണുക",
-        selectAmount: "തുക തിരഞ്ഞെടുക്കുക",
-        payUpiApp: "GPay / PhonePe",
-        copyUpiBtn: "UPI ID കോപ്പി",
-        downloadQr: "QR കോഡ് സേവ് ചെയ്യുക (ഗാലറി വഴി സ്കാൻ ചെയ്യാൻ)",
-        afterPayNote: "പണമടച്ച ശേഷം താഴെ രേഖപ്പെടുത്തുക:",
-        anon: "അജ്ഞാതൻ",
-        confirmDonation: "സംഭാവന രേഖപ്പെടുത്തുക",
-        recentDonors: "സഹായിച്ചവർ (Donor Wall)",
         newCampaignTitle: "പുതിയ സഹായ അഭ്യർത്ഥന",
         campTitle: "തലക്കെട്ട് (Title) *",
         category: "വിഭാഗം *",
@@ -421,10 +281,8 @@
         chooseFromGallery: "ഗാലറിയിൽ നിന്ന് തിരഞ്ഞെടുക്കുക",
         submitReview: "പരിശോധനയ്ക്കായി സമർപ്പിക്കുക",
         needAmount: "ഇനി ലഭിക്കാനുള്ളത്",
-        balanceText: "ബാക്കി തുക",
         raisedAmount: "ഇതുവരെ ലഭിച്ചത്",
         targetAmount: "ആകെ ലക്ഷ്യം",
-        totalNeeded: "ആവശ്യമായ തുക",
         cats: { All: "എല്ലാം", Education: "വിദ്യാഭ്യാസം", Community: "സാമൂഹികം", Medical: "ചികിത്സ", Emergency: "അടിയന്തരം" }
       },
       en: {
@@ -432,21 +290,11 @@
         loading: "Loading campaigns...",
         noCampaigns: "No active campaigns yet",
         noCampaignsSub: "Click below to submit the first fundraising campaign.",
-        donateNow: "Donate Now",
         share: "Link",
         posterBtn: "Poster",
         sharePosterTitle: "Share Poster Image",
         sendWhatsAppImg: "Share to WhatsApp",
         saveImg: "Save",
-        viewDocs: "View Documents",
-        selectAmount: "Select Amount",
-        payUpiApp: "GPay / PhonePe",
-        copyUpiBtn: "Copy UPI ID",
-        downloadQr: "Save QR Image (Scan via Gallery)",
-        afterPayNote: "Record your contribution after payment:",
-        anon: "Anonymous",
-        confirmDonation: "Confirm Donation",
-        recentDonors: "Recent Donors",
         newCampaignTitle: "Start a Campaign",
         campTitle: "Campaign Title *",
         category: "Category *",
@@ -458,10 +306,8 @@
         chooseFromGallery: "Choose from Gallery",
         submitReview: "Submit for Approval",
         needAmount: "Balance Needed",
-        balanceText: "Remaining",
         raisedAmount: "Raised So Far",
         targetAmount: "Total Goal",
-        totalNeeded: "Target Amount",
         cats: { All: "All", Education: "Education", Community: "Community", Medical: "Medical", Emergency: "Emergency" }
       }
     };
@@ -614,15 +460,12 @@
                 <span>${c.donorCount || 0} ${currentLang === 'ml' ? 'സഹായിച്ചു' : 'Donors'}</span>
               </div>
 
-              <div class="flex gap-1.5">
-                <button onclick="openDonateModal('${id}')" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition shadow-xs">
-                  ${dict.donateNow}
-                </button>
-                <button onclick="generatePoster('${id}')" class="px-3 py-2.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold rounded-xl flex items-center gap-1 border border-indigo-100">
-                  <i data-lucide="image" class="w-3.5 h-3.5"></i> ${dict.posterBtn}
-                </button>
-                <button onclick="shareWhatsApp('${id}')" class="px-3 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl flex items-center gap-1">
+              <div class="flex gap-2">
+                <button onclick="shareWhatsApp('${id}')" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition shadow-xs flex items-center justify-center gap-1.5">
                   <i data-lucide="share-2" class="w-3.5 h-3.5"></i> ${dict.share}
+                </button>
+                <button onclick="generatePoster('${id}')" class="flex-1 py-2.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 border border-indigo-100">
+                  <i data-lucide="image" class="w-3.5 h-3.5"></i> ${dict.posterBtn}
                 </button>
               </div>
             </div>
@@ -879,7 +722,7 @@
       const c = allCampaigns[currentPosterCampId];
       if (!c) return;
 
-      const shareText = `*ദാറുൽ ഖുർആൻ പുറക്കാട് • Darul Quran Purakkad*\n*${c.title}*\nUPI ID: ${String(c.upi || '').trim()}`;
+      const shareText = `*ദാറുൽ ഖുർആൻ പുറക്കാട് • Darul Quran Purakkad*\n*${c.title}*\nUPI ID: ${String(c.upi || '').trim()}\n\n👉 തത്സമയ പുരോഗതി അറിയാൻ:\n${window.location.href}`;
 
       if (currentPosterBlob && navigator.canShare) {
         const file = new File([currentPosterBlob], 'darul-quran-purakkad.png', { type: 'image/png' });
@@ -900,153 +743,6 @@
       showToast(currentLang === 'ml' ? 'പോസ്റ്റർ ഡൗൺലോഡ് ചെയ്തു! ഗാലറിയിൽ നിന്ന് ഷെയർ ചെയ്യുക.' : 'Poster downloaded! Share from gallery.');
     }
 
-    function openDonateModal(id) {
-      activeCampaignId = id;
-      const c = allCampaigns[id];
-      if (!c) return;
-
-      const raised = Number(c.raised || 0);
-      const goal = Number(c.goal || 1);
-      const remaining = Math.max(0, goal - raised);
-      const pct = Math.min(100, Math.round((raised / goal) * 100));
-
-      document.getElementById('modalCategory').textContent = i18n[currentLang].cats[c.category] || c.category;
-      document.getElementById('modalTitle').textContent = c.title;
-      document.getElementById('modalOrganizer').textContent = `${c.organizer || ''} • ${c.phone || ''}`;
-      
-      document.getElementById('dashRemaining').textContent = `₹${remaining.toLocaleString('en-IN')}`;
-      document.getElementById('dashRaised').textContent = `₹${raised.toLocaleString('en-IN')}`;
-      document.getElementById('dashGoal').textContent = `₹${goal.toLocaleString('en-IN')}`;
-      document.getElementById('dashDonors').textContent = `${c.donorCount || 0} ${currentLang === 'ml' ? 'പേർ സഹായിച്ചു' : 'Donors'}`;
-      document.getElementById('dashPct').textContent = `${pct}% ${currentLang === 'ml' ? 'പൂർത്തിയായി' : 'Completed'}`;
-
-      document.getElementById('modalBar').style.width = `${pct}%`;
-      document.getElementById('modalStory').textContent = c.story || '';
-      document.getElementById('modalUpiText').textContent = String(c.upi || '').trim();
-
-      const docLink = document.getElementById('modalDocLink');
-      if (c.docLink) {
-        docLink.href = c.docLink;
-        docLink.classList.remove('hidden');
-      } else {
-        docLink.classList.add('hidden');
-      }
-
-      setAmount(500);
-      loadDonorWall(id);
-      document.getElementById('donateModal').classList.remove('hidden');
-      lucide.createIcons();
-    }
-
-    function downloadQrCode() {
-      const img = document.getElementById('upiQrImg');
-      if (!img || !img.src) return;
-      fetch(img.src)
-        .then(r => r.blob())
-        .then(blob => {
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = 'darul-quran-upi-qr.png';
-          a.click();
-          URL.revokeObjectURL(url);
-          showToast(currentLang === 'ml' ? 'QR കോഡ് ഡൗൺലോഡ് ചെയ്തു!' : 'QR Code saved!');
-        })
-        .catch(() => window.open(img.src, '_blank'));
-    }
-
-    function copyUpiId() {
-      const c = allCampaigns[activeCampaignId];
-      if (!c) return;
-      const cleanUpi = String(c.upi || '').trim();
-      navigator.clipboard.writeText(cleanUpi).then(() => {
-        showToast(currentLang === 'ml' ? `UPI ID കോപ്പി ചെയ്തു: ${cleanUpi}` : `Copied: ${cleanUpi}`);
-      }).catch(() => {
-        prompt('Copy UPI ID:', cleanUpi);
-      });
-    }
-
-    function setAmount(amt) {
-      document.getElementById('donateAmount').value = amt;
-      document.querySelectorAll('.amt-btn').forEach(btn => {
-        const val = Number(btn.textContent.replace(/[^0-9]/g, ''));
-        btn.className = val === amt
-          ? 'amt-btn py-2 rounded-xl text-sm font-bold bg-emerald-600 text-white border border-emerald-600'
-          : 'amt-btn py-2 rounded-xl text-sm font-bold bg-white border border-slate-200 hover:border-emerald-600';
-      });
-      updateQR();
-    }
-
-    function updateQR() {
-      const c = allCampaigns[activeCampaignId];
-      if (!c) return;
-      const cleanUpi = String(c.upi || '').trim();
-      const upiUrl = `upi://pay?pa=${encodeURIComponent(cleanUpi)}&pn=${encodeURIComponent('Darul Quran Purakkad')}&cu=INR`;
-      document.getElementById('upiQrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiUrl)}`;
-      
-      const directBtn = document.getElementById('gpayDirectLink');
-      if (directBtn) {
-        directBtn.href = upiUrl;
-      }
-    }
-
-    function toggleAnon() {
-      const isAnon = document.getElementById('anonCheck').checked;
-      const input = document.getElementById('donorName');
-      input.disabled = isAnon;
-      input.value = isAnon ? (currentLang === 'ml' ? 'അജ്ഞാതൻ' : 'Anonymous') : '';
-    }
-
-    function submitDonation() {
-      const amt = Number(document.getElementById('donateAmount').value);
-      if (!amt || amt <= 0) return showToast('ശരിയായ തുക നൽകുക');
-
-      const isAnon = document.getElementById('anonCheck').checked;
-      const name = isAnon ? 'അജ്ഞാതൻ (Anonymous)' : (document.getElementById('donorName').value.trim() || 'അജ്ഞാതൻ (Anonymous)');
-      const utr = document.getElementById('utrInput').value.trim();
-
-      const donationData = {
-        campaignId: activeCampaignId,
-        donorName: name,
-        amount: amt,
-        utr: utr,
-        timestamp: Date.now()
-      };
-
-      db.ref('donations').push(donationData).then(() => {
-        const campRef = db.ref(`campaigns/${activeCampaignId}`);
-        campRef.transaction(curr => {
-          if (curr) {
-            curr.raised = (Number(curr.raised) || 0) + amt;
-            curr.donorCount = (Number(curr.donorCount) || 0) + 1;
-          }
-          return curr;
-        });
-
-        document.getElementById('utrInput').value = '';
-        showToast(currentLang === 'ml' ? 'നന്ദി! നിങ്ങളുടെ സംഭാവന രേഖപ്പെടുത്തി.' : 'Thank you! Donation recorded.');
-        openDonateModal(activeCampaignId);
-      });
-    }
-
-    function loadDonorWall(campId) {
-      const listEl = document.getElementById('donorWallList');
-      db.ref('donations').orderByChild('campaignId').equalTo(campId).limitToLast(15).once('value', snap => {
-        const data = snap.val();
-        if (!data) {
-          listEl.innerHTML = `<p class="text-xs text-slate-400">ആദ്യത്തെ സംഭാവന നൽകൂ...</p>`;
-          return;
-        }
-        const items = Object.values(data).reverse();
-        listEl.innerHTML = items.map(d => `
-          <div class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-xl text-xs">
-            <span class="font-semibold text-slate-700">${d.donorName}</span>
-            <span class="font-bold text-emerald-700">+ ₹${Number(d.amount).toLocaleString('en-IN')}</span>
-          </div>
-        `).join('');
-      });
-    }
-
     function shareWhatsApp(id) {
       const c = allCampaigns[id];
       if (!c) return;
@@ -1061,7 +757,8 @@
         `• ഇതുവരെ ലഭിച്ചത്: ₹${raised.toLocaleString('en-IN')}\n` +
         `• ഇനി ലഭിക്കാനുള്ളത്: ₹${remaining.toLocaleString('en-IN')}\n` +
         `• ആകെ ലക്ഷ്യം: ₹${goal.toLocaleString('en-IN')} (${pct}%)\n\n` +
-        `💳 *UPI ID:* ${String(c.upi || '').trim()}`;
+        `💳 *UPI ID:* ${String(c.upi || '').trim()}\n\n` +
+        `👉 തത്സമയ പുരോഗതി അറിയാൻ:\n${window.location.href}`;
 
       window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
     }
